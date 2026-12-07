@@ -3656,3 +3656,18 @@ mod tests {
         assert_eq!(decode_id_pk(&signed, &pk).unwrap(), (id, their_pk));
     }
 }
+
+// Family build: the phone always uses our own server, so nothing has to be
+// typed in on the parents' phone.
+#[cfg(target_os = "android")]
+pub fn apply_family_server_settings() {
+    use base::config::keys;
+    const FAMILY_SERVER: &str = "jisahome.synology.me";
+    const FAMILY_SERVER_KEY: &str = "PUvfEmhCOVikIE7t8tISc16bFiQlnz2Huj3YSvPw6+Q=";
+    let mut settings = config::OVERWRITE_SETTINGS.write().unwrap();
+    settings.insert(
+        keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned(),
+        FAMILY_SERVER.to_owned(),
+    );
+    settings.insert(keys::OPTION_KEY.to_owned(), FAMILY_SERVER_KEY.to_owned());
+}

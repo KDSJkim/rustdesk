@@ -1867,6 +1867,8 @@ pub fn cm_get_clients_length() -> usize {
 
 pub fn main_init(app_dir: String, custom_client_config: String) {
     initialize(&app_dir, &custom_client_config);
+    #[cfg(target_os = "android")]
+    crate::common::apply_family_server_settings();
     crate::keyboard::shortcuts::reload_from_config();
 }
 
