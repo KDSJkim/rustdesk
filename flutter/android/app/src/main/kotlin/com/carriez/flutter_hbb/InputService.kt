@@ -112,6 +112,8 @@ class InputService : AccessibilityService() {
     private var lastX = 0
     private var lastY = 0
 
+    var overlay: RemoteOverlay? = null
+
     private val volumeController: VolumeController by lazy { VolumeController(applicationContext.getSystemService(AUDIO_SERVICE) as AudioManager) }
 
     /**
@@ -137,6 +139,7 @@ class InputService : AccessibilityService() {
                     isWaitingLongPress = false
                 }
             }
+            overlay?.onPointerMove(mouseX, mouseY)
         }
 
         // left button down, was up
@@ -152,6 +155,7 @@ class InputService : AccessibilityService() {
             }, longPressDuration)
 
             leftIsDown = true
+            overlay?.onTap(mouseX, mouseY)
             startGesture(mouseX, mouseY)
             return
         }
@@ -280,11 +284,13 @@ class InputService : AccessibilityService() {
                 mouseY -= _y * SCREEN_INFO.scale
                 mouseX = max(0, mouseX);
                 mouseY = max(0, mouseY);
+                overlay?.onPointerMove(mouseX, mouseY)
                 continueGesture(mouseX, mouseY)
             }
             TOUCH_PAN_START -> {
                 mouseX = max(0, _x) * SCREEN_INFO.scale
                 mouseY = max(0, _y) * SCREEN_INFO.scale
+                overlay?.onTap(mouseX, mouseY)
                 startGesture(mouseX, mouseY)
             }
             TOUCH_PAN_END -> {
@@ -777,6 +783,8 @@ class InputService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         ctx = this
+        overlay = RemoteOverlay(this)
+        if (MainService.isStart) overlay?.setSessionActive(true)
         notifyInputState()
         val info = AccessibilityServiceInfo()
         if (Build.VERSION.SDK_INT >= 33) {
@@ -795,6 +803,8 @@ class InputService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        overlay?.release()
+        overlay = null
         ctx = null
         // Keep this fallback even though onUnbind usually notifies first.
         notifyInputState()
@@ -802,6 +812,8 @@ class InputService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        overlay?.release()
+        overlay = null
         ctx = null
         notifyInputState()
         return super.onUnbind(intent)
