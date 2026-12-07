@@ -17,7 +17,7 @@ import android.view.View
 import android.view.WindowManager
 
 // Text shown to the person holding the phone while someone controls it.
-const val REMOTE_OVERLAY_BANNER_TEXT = "자녀가 원격으로 도와드리는 중이에요"
+const val REMOTE_OVERLAY_BANNER_TEXT = "아들이 원격으로 도와드리는 중이에요"
 private const val POINTER_IDLE_HIDE_MS = 4000L
 private const val RIPPLE_DURATION_MS = 600L
 
